@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Показания">
+<meta name="theme-color" content="#0d3b1e">
+<title>Показания счётчика</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --g1:#0d3b1e;
+  --g2:#1a5c32;
+  --g3:#2d7a4a;
+  --g4:#4caf50;
+  --g5:#a5d6a7;
+  --g6:#e8f5e9;
+  --amber:#f59e0b;
+  --amber2:#fbbf24;
+  --text:#1a2e1a;
+  --muted:#4a6b4a;
+  --border:#c8e6c9;
+  --card:#fff;
+  --bg:#f1f8f1;
+  --r:14px;
+  --sh:0 2px 16px rgba(13,59,30,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);font-family:-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--text)}
+
+/* === HEADER === */
+.header{
+  background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 60%,var(--g3) 100%);
+  padding:0 0 24px;
+  position:relative;overflow:hidden;
+}
+.header::before{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(77,175,80,.18) 0%,transparent 70%);
+  border-radius:50%;
+}
+.header-top{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 20px 8px;
+}
+.header-logo-wrap{
+  width:44px;height:44px;flex-shrink:0;
+  background:#fff;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.header-logo-wrap img{width:44px;height:44px;object-fit:cover;border-radius:12px}
+.header-title{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.2px;line-height:1.2}
+.header-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:2px}
+.header-badge{
+  margin-left:auto;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:20px;padding:4px 10px;
+  font-size:11px;color:rgba(255,255,255,.85);font-weight:600;
+  white-space:nowrap;
+}
+
+/* contract card float */
+.contract-float{
+  margin:0 16px;
+  background:var(--card);border-radius:var(--r);box-shadow:var(--sh);
+  padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  position:relative;z-index:5;
+  margin-top:-12px;
+}
+.cf-icon{
+  width:42px;height:42px;background:var(--g6);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.cf-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.cf-num{font-size:20px;font-weight:800;color:var(--g2);letter-spacing:1px}
+.cf-num.empty{font-size:13px;font-weight:500;color:#aaa}
+.cf-btn{
+  margin-left:auto;background:var(--g6);color:var(--g2);
+  border:none;border-radius:8px;padding:8px 12px;
+  font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;gap:4px;
+}
+.cf-btn:active{background:var(--g2);color:#fff}
+
+/* === TABS === */
+.tabs{
+  display:flex;margin:16px 16px 0;
+  background:var(--card);border-radius:12px;box-shadow:var(--sh);overflow:hidden;
+}
+.tab{
+  flex:1;padding:12px 4px;text-align:center;background:none;
+  border:none;border-bottom:3px solid transparent;
+  font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:all .2s;
+}
+.tab svg{width:22px;height:22px;opacity:.5;transition:opacity .2s}
+.tab.active{color:var(--g2);border-bottom-color:var(--g2)}
+.tab.active svg{opacity:1}
+
+/* === CONTENT === */
+.content{padding:16px 16px 100px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px}
+
+/* screen */
+.screen{display:none}
+.screen.active{display:block}
+
+/* meter card */
+.meter-wrap{border:2px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden;}
+.meter-head{
+  background:linear-gradient(90deg,var(--g2),var(--g3));
+  padding:10px 14px;display:flex;align-items:center;gap:8px;color:#fff;
+  font-size:13px;font-weight:700;
+}
+.meter-head svg{width:16px;height:16px;opacity:.8}
+.meter-body{padding:14px}
+.meter-prev{
+  background:var(--g6);border-radius:8px;padding:8px 10px;
+  font-size:12px;color:var(--muted);margin-bottom:12px;
+  display:flex;align-items:center;gap:6px;
+}
+.meter-prev strong{color:var(--g2);font-size:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field input{
+  width:100%;height:50px;border:2px solid var(--border);border-radius:10px;
+  padding:0 14px;font-size:20px;font-weight:700;color:var(--text);
+  outline:none;background:var(--bg);
+  -moz-appearance:textfield;
+}
+.field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none}
+.field input:focus{border-color:var(--g3);background:#fff}
+.field input.err{border-color:#ef5350}
+
+/* buttons */
+.btn{
+  width:100%;height:52px;border:none;border-radius:12px;
+  font-size:15px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .1s,box-shadow .1s;margin-bottom:10px;
+  text-decoration:none;
+}
+.btn:last-child{margin-bottom:0}
+.btn:active{transform:scale(.98)}
+.btn-green{background:linear-gradient(135deg,var(--g2),var(--g3));color:#fff;box-shadow:0 4px 16px rgba(26,92,50,.3);}
+.btn-amber{background:linear-gradient(135deg,var(--amber),var(--amber2));color:#fff;box-shadow:0 4px 16px rgba(245,158,11,.3);}
+.btn-outline{background:#fff;color:var(--g2);border:2px solid var(--g3)}
+.btn-ghost{background:var(--g6);color:var(--g2)}
+
+/* info rows */
+.info-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--g6);font-size:14px}
+.info-row:last-child{border-bottom:none}
+.info-key{color:var(--muted)}
+.info-val{font-weight:700;color:var(--text)}
+.info-val.green{color:var(--g2)}
+.info-val.red{color:#e53935}
+
+/* payment amount */
+.amount-wrap{position:relative}
+.amount-wrap input{padding-right:40px;font-size:22px}
+.amount-curr{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;pointer-events:none}
+
+/* alert */
+.alert{padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.alert svg{flex-shrink:0;margin-top:1px}
+.alert-info{background:#e3f2fd;color:#1565c0}
+.alert-warn{background:#fff8e1;color:#e65100}
+.alert-success{background:#e8f5e9;color:#2e7d32}
+.alert-err{background:#ffebee;color:#c62828}
+.hidden{display:none!important}
+
+/* result */
+.result-msg{text-align:center;padding:14px;border-radius:12px;font-weight:700;font-size:14px;margin-top:10px}
+
+/* setup */
+.setup-top{text-align:center;padding:24px 0 20px}
+.setup-title{font-size:22px;font-weight:800;color:var(--g1);margin-bottom:8px}
+.setup-sub{font-size:14px;color:var(--muted);line-height:1.5}
+.hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4}
+
+/* loader */
+.loader{display:none;text-align:center;padding:28px;color:var(--muted)}
+.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--g3);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* bottom nav */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#fff;border-top:1px solid var(--border);
+  display:flex;padding-bottom:env(safe-area-inset-bottom);
+  z-index:100;box-shadow:0 -2px 12px rgba(13,59,30,.08);
+}
+.bnav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:10px 0;cursor:pointer;border:none;background:none;gap:2px;
+  -webkit-tap-highlight-color:transparent;
+}
+.bnav-label{font-size:10px;font-weight:700;color:var(--muted)}
+.bnav-item.active .bnav-label{color:var(--g2)}
+.bnav-item.active svg{color:var(--g2)!important}
+.bnav-icon{width:24px;height:24px;color:var(--muted)}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-bg.show{opacity:1;pointer-events:all}
+.modal-box{background:#fff;border-radius:22px 22px 0 0;padding:24px 20px;width:100%;transform:translateY(100%);transition:transform .3s ease;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.modal-bg.show .modal-box{transform:translateY(0)}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:4px;color:var(--g1)}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+.modal-inp{width:100%;height:52px;border:2px solid var(--border);border-radius:12px;padding:0 16px;font-size:20px;font-weight:700;letter-spacing:1.5px;outline:none}
+.modal-inp:focus{border-color:var(--g3)}
+.modal-save{width:100%;height:50px;background:linear-gradient(135deg,var(--g2),var(--g3));color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;margin-top:12px;cursor:pointer;box-shadow:0 4px 14px rgba(26,92,50,.3)}
+
+/* install banner — движок IMPULSE */
+.install-banner{
+  display:none;
+  margin:16px 16px 0;
+  padding:14px 16px;
+  background:linear-gradient(135deg,var(--g1),var(--g2));
+  border-radius:var(--r);
+  font-size:13px;
+  color:rgba(255,255,255,.85);
+  line-height:1.6;
+  position:relative;
+}
+.install-banner b{color:#fff}
+.install-close{
+  background:none;border:none;color:rgba(255,255,255,.5);
+  font-size:22px;line-height:1;cursor:pointer;
+  float:right;padding:0 0 0 8px;
+}
+.install-banner.show{display:block}
+#installBtn{
+  display:none;width:100%;margin-top:12px;height:46px;
+  background:#fff;color:var(--g2);border:none;border-radius:10px;
+  font-size:14px;font-weight:800;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* update banner — движок IMPULSE */
+.update-banner{
+  display:none;
+  position:fixed;bottom:80px;left:12px;right:12px;
+  padding:14px 16px;
+  background:var(--g1);border:1px solid var(--g4);
+  border-radius:var(--r);
+  z-index:150;align-items:center;gap:12px;
+  box-shadow:0 0 24px rgba(76,175,80,.2);
+  font-size:13px;color:rgba(255,255,255,.85);
+}
+.update-banner.show{display:flex}
+.update-banner span{flex:1}
+.update-banner b{color:#fff}
+.update-btn{
+  background:var(--g4);color:#fff;border:none;
+  padding:9px 18px;font-weight:800;font-size:13px;
+  border-radius:8px;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--g1);color:#fff;padding:10px 20px;border-radius:100px;font-size:13px;font-weight:600;opacity:0;transition:all .25s;z-index:400;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="header-logo-wrap">
+      <img src="logo.png" alt="ЗГ">
+    </div>
+    <div>
+      <div class="header-title">СНТ Змеиная горка</div>
+      <div class="header-sub">Показания счётчика · Оплата</div>
+    </div>
+  </div>
+</div>
+
+<div class="contract-float" id="cfloat">
+  <div class="cf-icon">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2d7a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+  </div>
+  <div>
+    <div class="cf-label">Лицевой счёт</div>
+    <div class="cf-num empty" id="cfNum" onclick="openModal()">Не указан — нажмите</div>
+  </div>
+  <button class="cf-btn" onclick="openModal()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    Изменить
+  </button>
+</div>
+
+<!-- INSTALL BANNER — движок IMPULSE, оболочка ЕЭНС -->
+<div class="install-banner" id="installBanner">
+  <button class="install-close" onclick="dismissInstall()" aria-label="Закрыть">×</button>
+  <span id="installText"><b>Установите приложение</b> — быстрый доступ к показаниям и оплате</span>
+  <button id="installBtn">Установить на главный экран</button>
+</div>
+
+<!-- TABS -->
+<div class="tabs" id="navTabs" style="display:none">
+  <button class="tab active" id="tab-home" onclick="switchTab('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Главная
+  </button>
+  <button class="tab" id="tab-meter" onclick="switchTab('meter')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M12 3v2M5.2 7.2l1.4 1.4M18.8 7.2l-1.4 1.4"/><line x1="12" y1="12" x2="9" y2="7.5" stroke-linecap="round" stroke-width="2.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
+    Показания
+  </button>
+  <button class="tab" id="tab-payment" onclick="switchTab('payment')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    Оплата
+  </button>
+</div>
+
+<div class="content">
+
+  <!-- === SETUP === -->
+  <div class="screen active" id="screen-setup">
+    <div class="setup-top">
+      <div class="setup-title">Добро пожаловать!</div>
+      <div class="setup-sub">Приложение СНТ «Змеиная горка»<br>для передачи показаний в ЕЭНС.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Лицевой счёт</div>
+      <div class="field">
+        <label>Номер договора / лицевого счёта</label>
+        <input type="text" id="setupInput" inputmode="numeric" placeholder="Например: 6601XXXXXXXX" maxlength="20" autocomplete="off">
+        <div class="hint">Найдите в квитанции или договоре</div>
+      </div>
+    </div>
+    <button class="btn btn-green" onclick="saveContract()" style="margin-top:4px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Сохранить и продолжить
+    </button>
+  </div>
+
+  <!-- === HOME === -->
+  <div class="screen" id="screen-home">
+    <div class="loader" id="homeLoader"><div class="spinner"></div>Загружаем данные...</div>
+    <div class="alert alert-err hidden" id="homeErr">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="homeErrText"></span>
+    </div>
+    <div class="card hidden" id="homeInfo">
+      <div class="card-title">Сведения по счёту</div>
+      <div class="info-row"><span class="info-key">Адрес</span><span class="info-val" id="infoAddress">—</span></div>
+      <div class="info-row"><span class="info-key">Задолженность</span><span class="info-val red" id="infoDebt">—</span></div>
+      <div class="info-row"><span class="info-key">Расчёт до</span><span class="info-val" id="infoCalc">—</span></div>
+    </div>
+    <div class="card" style="display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#e8f5e9,#f1f8e9)">
+      <a href="https://max.ru/join/Kw_pM58sXakCNl9DXWosOAyEuhzZnpN0bwe_OFYpeGY" target="_blank" style="flex-shrink:0">
+        <img src="logo_2.png" style="width:56px;height:56px;object-fit:contain;border-radius:50%;background:#fff;padding:2px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.1)" alt="">
+      </a>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:#1a2e1a;line-height:1.5;margin-bottom:10px">Садовые вопросы обсуждаем в чате</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <a href="https://max.ru/join/Kw_pM58sXakCNl9DXWosOAyEuhzZnpN0bwe_OFYpeGY" target="_blank" style="display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e0e0e0;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;color:#1a1a1a;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.08)">
+            <svg width="22" height="22" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="maxG" x1="117.847" x2="1000" y1="760.536" y2="500" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#4cf"/>
+                  <stop offset=".662" stop-color="#53e"/>
+                  <stop offset="1" stop-color="#93d"/>
+                </linearGradient>
+              </defs>
+              <rect width="1000" height="1000" fill="url(#maxG)" ry="249.681"/>
+              <path fill="#fff" fill-rule="evenodd" d="M508.211 878.328c-75.007 0-109.864-10.95-170.453-54.75-38.325 49.275-159.686 87.783-164.979 21.9 0-49.456-10.95-91.248-23.36-136.873-14.782-56.21-31.572-118.807-31.572-209.508 0-216.626 177.754-379.597 388.357-379.597 210.785 0 375.947 171.001 375.947 381.604.707 207.346-166.595 376.118-373.94 377.224m3.103-571.585c-102.564-5.292-182.499 65.7-200.201 177.024-14.6 92.162 11.315 204.398 33.397 210.238 10.585 2.555 37.23-18.98 53.837-35.587a189.8 189.8 0 0 0 92.71 33.032c106.273 5.112 197.08-75.794 204.215-181.95 4.154-106.382-77.67-196.486-183.958-202.574Z" clip-rule="evenodd"/>
+            </svg>
+            Группа в Max
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === METER === -->
+  <div class="screen" id="screen-meter">
+    <div class="card">
+      <div class="card-title">Передача показаний</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5">Вводите целые числа с экрана счётчика без дробной части.</p>
+      <div class="loader" id="meterLoader" style="display:flex;flex-direction:column;align-items:center;padding:12px 0">
+        <div class="spinner"></div>Загружаем счётчики...
+      </div>
+      <div class="alert alert-err hidden" id="meterErr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="meterErrText"></span>
+      </div>
+      <div class="alert alert-warn hidden" id="meterNotFound">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Счётчики не найдены для данного лицевого счёта.
+      </div>
+    </div>
+    <form id="metersForm" onsubmit="return false">
+      <div id="metersContainer"></div>
+      <input type="hidden" id="payId" name="pay_id">
+      <input type="hidden" id="nschet" name="nschet" value="0">
+      <table style="display:none"><tbody id="hiddenInputs"></tbody></table>
+    </form>
+    <div id="sendWrap" class="hidden">
+      <div class="card" style="margin-bottom:10px">
+        <div class="field">
+          <label>Телефон для связи</label>
+          <input type="tel" id="phoneInput" placeholder="+7XXXXXXXXXX" inputmode="tel" autocomplete="tel">
+          <div class="hint">Необязательно. ЕЭНС может позвонить при расхождении.</div>
+        </div>
+      </div>
+      <button class="btn btn-green" id="btnSend" onclick="submitMeters()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Отправить показания
+      </button>
+      <div class="result-msg hidden" id="meterResult"></div>
+    </div>
+  </div>
+
+  <!-- === PAYMENT === -->
+  <div class="screen" id="screen-payment">
+    <div class="card">
+      <div class="card-title">Оплата электроэнергии</div>
+      <div class="info-row hidden" id="debtRow">
+        <span class="info-key">Задолженность</span>
+        <span class="info-val red" id="debtVal">—</span>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label>Сумма оплаты</label>
+        <div class="amount-wrap">
+          <input type="number" id="payAmount" placeholder="0.00" min="1" step="0.01" inputmode="decimal">
+          <span class="amount-curr">₽</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Способ оплаты</div>
+      <button class="btn btn-green" id="btnSbp" onclick="payBySbp()">
+        <svg width="18" height="22" viewBox="0 0 97 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 26.12l14.532 25.975v15.844L.017 93.863 0 26.12z" fill="#5B57A2"/>
+          <path d="M55.797 42.643l13.617-8.346 27.868-.026-41.485 25.414V42.643z" fill="#D90751"/>
+          <path d="M55.72 25.967l.077 34.39-14.566-8.95V0l14.49 25.967z" fill="#FAB718"/>
+          <path d="M97.282 34.271l-27.869.026-13.693-8.33L41.231 0l56.05 34.271z" fill="#ED6F26"/>
+          <path d="M55.797 94.007V77.322l-14.566-8.78.008 51.458 14.558-25.993z" fill="#63B22F"/>
+          <path d="M69.38 85.737L14.531 52.095 0 26.12l97.223 59.583-27.844.034z" fill="#1487C9"/>
+          <path d="M41.24 120l14.556-25.993 13.583-8.27 27.843-.034L41.24 120z" fill="#017F36"/>
+          <path d="M.017 93.863l41.333-25.32-13.896-8.526-12.922 7.922L.017 93.863z" fill="#984995"/>
+        </svg>
+        Оплатить по СБП
+      </button>
+      <a class="btn btn-outline" href="https://fzlkk.eens.ru/auth/login" target="_blank">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Переход в личный кабинет на eens.ru
+      </a>
+    </div>
+    <div class="alert alert-info">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      СБП доступен для счетов на 10/14 цифр (6600–6607).
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- BOTTOM NAV -->
+<div class="bnav" id="bnav" style="display:none">
+  <button class="bnav-item active" id="bnav-home" onclick="switchTab('home')">
+    <svg class="bnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="bnav-label">Главная</span>
+  </button>
+  <button class="bnav-item" id="bnav-meter" onclick="switchTab('meter')">
+    <svg class="bnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M12 3v2M5.2 7.2l1.4 1.4M18.8 7.2l-1.4 1.4"/><line x1="12" y1="12" x2="9" y2="7.5" stroke-linecap="round" stroke-width="2.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
+    <span class="bnav-label">Показания</span>
+  </button>
+  <button class="bnav-item" id="bnav-payment" onclick="switchTab('payment')">
+    <svg class="bnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    <span class="bnav-label">Оплата</span>
+  </button>
+</div>
+
+<!-- CONTRACT MODAL -->
+<div class="modal-bg" id="modalBg" onclick="closeModalBg(event)">
+  <div class="modal-box">
+    <div class="modal-title">Лицевой счёт</div>
+    <div class="modal-sub">Укажите номер из квитанции ЕЭНС. Хранится только на вашем устройстве.</div>
+    <input class="modal-inp" id="modalInp" type="text" inputmode="numeric" placeholder="6601XXXXXXXXXX" maxlength="20" autocomplete="off">
+    <button class="modal-save" onclick="saveModalContract()">Сохранить</button>
+  </div>
+</div>
+
+<!-- UPDATE BANNER — движок IMPULSE -->
+<div class="update-banner" id="updateBanner">
+  <span><b>Доступно обновление</b> приложения</span>
+  <button class="update-btn" id="updateBtn">Обновить</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── SW + UPDATE (движок IMPULSE) ──────────────────────────────
+var swReg = null;
+var deferredInstallPrompt = null;
+var isStandalone = window.navigator.standalone === true ||
+                   window.matchMedia('(display-mode: standalone)').matches;
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(reg) {
+    swReg = reg;
+    if (reg.waiting) showUpdateBanner(reg);
+    reg.addEventListener('updatefound', function() {
+      var nw = reg.installing;
+      nw.addEventListener('statechange', function() {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+          showUpdateBanner(reg);
+        }
+      });
+    });
+  }).catch(function(e) { console.warn('SW err', e); });
+}
+
+function showUpdateBanner(reg) {
+  document.getElementById('updateBanner').classList.add('show');
+  document.getElementById('updateBtn').addEventListener('click', function() {
+    reg.waiting.postMessage('SKIP_WAITING');
+    navigator.serviceWorker.addEventListener('controllerchange', function() {
+      location.reload();
+    });
+  });
+}
+
+// ── INSTALL BANNER (движок IMPULSE) ──────────────────────────
+function dismissInstall() {
+  localStorage.setItem('installDismissed', '1');
+  document.getElementById('installBanner').classList.remove('show');
+}
+
+if (!isStandalone && !localStorage.getItem('installDismissed')) {
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    document.getElementById('installText').innerHTML =
+      '<b>Установите приложение</b> — быстрый доступ к показаниям и оплате';
+    var btn = document.getElementById('installBtn');
+    btn.style.display = 'block';
+    btn.addEventListener('click', function() {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function(r) {
+        if (r.outcome === 'accepted') dismissInstall();
+        deferredInstallPrompt = null;
+      });
+    });
+    document.getElementById('installBanner').classList.add('show');
+  });
+  if (isIOS) {
+    document.getElementById('installText').innerHTML =
+      'Добавьте на экран «Домой»: нажмите <b>Поделиться</b> → <b>«На экран "Домой"»</b>';
+    document.getElementById('installBanner').classList.add('show');
+  }
+  window.addEventListener('appinstalled', dismissInstall);
+}
+
+// ── ОСНОВНАЯ ЛОГИКА ЕЭНС ─────────────────────────────────────
+let S = {contractId: null, accountData: null};
+
+function init() {
+  const c = localStorage.getItem('eens_contract');
+  if (c) { S.contractId = c; showMain(); }
+  else showScreen('setup');
+}
+
+function showScreen(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + n).classList.add('active');
+}
+function showMain() {
+  document.getElementById('navTabs').style.display = 'flex';
+  document.getElementById('bnav').style.display = 'flex';
+  updateCf(); showScreen('home'); activateTab('home'); loadData();
+}
+function switchTab(n) {
+  showScreen(n); activateTab(n);
+  if (n === 'meter' && S.accountData) renderMeters(S.accountData);
+  if (n === 'payment' && S.accountData) renderPayment(S.accountData);
+}
+function activateTab(n) {
+  ['home','meter','payment'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === n);
+    document.getElementById('bnav-' + t).classList.toggle('active', t === n);
+  });
+}
+function updateCf() {
+  const el = document.getElementById('cfNum');
+  if (S.contractId) { el.textContent = S.contractId; el.classList.remove('empty'); }
+  else { el.textContent = 'Не указан — нажмите'; el.classList.add('empty'); }
+}
+
+function saveContract() {
+  const v = document.getElementById('setupInput').value.trim().replace(/\D/g, '');
+  if (v.length < 6) { alert('Введите корректный номер лицевого счёта'); return; }
+  S.contractId = v; S.accountData = null;
+  localStorage.setItem('eens_contract', v);
+  showMain();
+}
+document.getElementById('setupInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveContract(); });
+
+function openModal() {
+  document.getElementById('modalInp').value = S.contractId || '';
+  document.getElementById('modalBg').classList.add('show');
+  setTimeout(() => document.getElementById('modalInp').focus(), 300);
+}
+function closeModalBg(e) { if (e.target === document.getElementById('modalBg')) document.getElementById('modalBg').classList.remove('show'); }
+function saveModalContract() {
+  const v = document.getElementById('modalInp').value.trim().replace(/\D/g, '');
+  if (v.length >= 6) {
+    S.contractId = v; S.accountData = null;
+    localStorage.setItem('eens_contract', v); updateCf();
+    toast('Лицевой счёт сохранён'); if (S.contractId) loadData();
+  }
+  document.getElementById('modalBg').classList.remove('show');
+}
+
+async function loadData() {
+  if (!S.contractId) return;
+  if (S.accountData) { renderHome(S.accountData); renderMeters(S.accountData); renderPayment(S.accountData); return; }
+  const loader = document.getElementById('homeLoader');
+  loader.style.display = 'block';
+  document.getElementById('homeInfo').classList.add('hidden');
+  document.getElementById('homeErr').classList.add('hidden');
+  try {
+    const r = await fetch(`https://www.eens.ru/api/home/nls?account=${encodeURIComponent(S.contractId)}`, {headers: {'Accept': 'application/json'}});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    loader.style.display = 'none';
+    if (!d.isExists) { document.getElementById('homeErrText').textContent = 'Лицевой счёт не найден. Проверьте номер.'; document.getElementById('homeErr').classList.remove('hidden'); return; }
+    S.accountData = d; renderHome(d); renderMeters(d); renderPayment(d);
+    document.getElementById('homeInfo').classList.remove('hidden');
+  } catch(e) {
+    loader.style.display = 'none';
+    document.getElementById('homeErrText').textContent = 'Ошибка загрузки. Проверьте соединение.';
+    document.getElementById('homeErr').classList.remove('hidden');
+  }
+}
+
+function renderHome(d) {
+  setText('infoAddress', d.address || '—');
+  const debt = parseFloat((d.debt || '0').toString().replace(',', '.'));
+  setText('infoDebt', debt ? debt.toLocaleString('ru-RU', {style:'currency',currency:'RUB'}) : 'Нет задолженности');
+  document.getElementById('infoDebt').className = 'info-val' + (debt > 0 ? ' red' : ' green');
+  setText('infoCalc', d.calculateUntil || '—');
+}
+function renderMeters(d) {
+  const loader = document.getElementById('meterLoader');
+  const err = document.getElementById('meterErr');
+  const notFound = document.getElementById('meterNotFound');
+  const container = document.getElementById('metersContainer');
+  const sendWrap = document.getElementById('sendWrap');
+  loader.style.display = 'none'; err.classList.add('hidden');
+  document.getElementById('payId').value = d.account;
+  if (d.isUL) {
+    container.innerHTML = '<div class="alert alert-warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Для юр. лиц — <a href="https://ulk.eens.ru/auth/login" target="_blank">ЛК ЮЛ</a></div>';
+    sendWrap.classList.add('hidden'); return;
+  }
+  const indicators = d.indicators || [];
+  const inds = indicators.filter(i => i.number && !i.number.includes('обнаружен'));
+  if (!inds.length) { notFound.classList.remove('hidden'); sendWrap.classList.add('hidden'); return; }
+  notFound.classList.add('hidden'); container.innerHTML = '';
+  let i = 0;
+  indicators.forEach((ind) => {
+    if (!ind.number || ind.number.includes('обнаружен')) return;
+    const idx = i++;
+    const div = document.createElement('div'); div.className = 'meter-wrap';
+    div.innerHTML = `<div class="meter-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0"/><path d="M12 3v2M5.2 7.2l1.4 1.4M18.8 7.2l-1.4 1.4"/><line x1="12" y1="12" x2="9" y2="7.5" stroke-linecap="round" stroke-width="2.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>${esc(ind.registr||'Счётчик')}</div>
+    <div class="meter-body">
+      <div class="meter-prev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>&nbsp;Пред. показания: <strong>${esc(ind.previousValue||'—')}</strong>&nbsp;(${esc(ind.previousDate||'—')})</div>
+      <div class="field"><label>Текущие показания (кВт·ч)</label>
+        <input type="number" name="show${idx}" id="mi${idx}" placeholder="${esc(ind.previousValue||'0')}" min="${ind.previousValue||0}" step="1" inputmode="numeric">
+      </div>
+    </div>`;
+    container.appendChild(div);
+  });
+  const hc = document.getElementById('hiddenInputs'); hc.innerHTML = '';
+  (d.hiddenInputs || []).forEach(h => hc.insertAdjacentHTML('beforeend', h));
+  sendWrap.classList.remove('hidden');
+  document.getElementById('meterResult').classList.add('hidden');
+  const savedPhone = localStorage.getItem('eens_phone');
+  if (savedPhone) document.getElementById('phoneInput').value = savedPhone;
+}
+function renderPayment(d) {
+  const debt = parseFloat((d.debt || '0').toString().replace(',', '.'));
+  if (debt) {
+    setText('debtVal', debt.toLocaleString('ru-RU', {style:'currency',currency:'RUB'}));
+    document.getElementById('debtRow').classList.remove('hidden');
+    document.getElementById('payAmount').value = debt.toFixed(2);
+  }
+  document.getElementById('btnSbp').style.opacity = validSbp(S.contractId) ? '1' : '0.4';
+}
+
+async function submitMeters() {
+  const btn = document.getElementById('btnSend'); const res = document.getElementById('meterResult');
+  const inps = document.querySelectorAll('#metersContainer input[type="number"]');
+  let ok = true;
+  inps.forEach(i => { if (!i.value) { i.classList.add('err'); ok = false; } else i.classList.remove('err'); });
+  if (!ok) { res.textContent = 'Заполните все поля'; res.className = 'result-msg alert alert-warn'; res.classList.remove('hidden'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Отправляем...';
+  res.classList.add('hidden');
+
+  try {
+    const phone = document.getElementById('phoneInput').value.trim();
+    if (phone) localStorage.setItem('eens_phone', phone);
+
+    const params = new URLSearchParams();
+    params.set('pay_id', document.getElementById('payId').value);
+    params.set('nschet', document.getElementById('nschet').value || '0');
+    document.querySelectorAll('#hiddenInputs input').forEach(inp => {
+      if (inp.name) params.append(inp.name, inp.value);
+    });
+    // User readings: show0, show1, ... (match eens.ru form field naming)
+    inps.forEach(inp => { params.set(inp.name, inp.value); });
+    params.set('phone', phone);
+
+    const r = await fetch('https://lk.eens.ru/info/send_show.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: params.toString()
+    });
+
+    if (r.ok) {
+      S.accountData = null;
+      res.innerHTML = '<span style="color:#2e7d32">Показания отправлены!</span> <button class="btn btn-amber" style="margin-top:10px;height:44px" onclick="switchTab(\'payment\')">Перейти к оплате</button>';
+      res.className = 'result-msg';
+    } else {
+      throw new Error('Ошибка сервера: ' + r.status);
+    }
+    res.classList.remove('hidden');
+  } catch(e) {
+    res.textContent = e.message || 'Ошибка отправки. Проверьте соединение.';
+    res.className = 'result-msg alert alert-err'; res.classList.remove('hidden');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Отправить показания';
+}
+
+async function payBySbp() {
+  if (!validSbp(S.contractId)) { alert('СБП недоступен для данного номера'); return; }
+  const amt = parseFloat(document.getElementById('payAmount').value);
+  if (!amt || amt <= 0) { alert('Введите сумму'); document.getElementById('payAmount').focus(); return; }
+  const ns = document.getElementById('nschet').value || '0';
+  const qrUrl = `https://lk.eens.ru/info/QR.php?nls=${encodeURIComponent(S.contractId)}&amount=${Math.round(amt*100)}&nschet=${encodeURIComponent(ns)}`;
+  const btn = document.getElementById('btnSbp');
+  const origHtml = btn.innerHTML;
+  btn.disabled = true; btn.textContent = 'Открываем...';
+  try {
+    const r = await fetch(qrUrl, {mode:'cors'});
+    const html = await r.text();
+    const m = html.match(/https:\/\/qr\.nspk\.ru\/[^\s"'<>]+/);
+    if (m) { window.location.href = m[0]; }
+    else { window.open(qrUrl, '_blank'); }
+  } catch(e) {
+    window.open(qrUrl, '_blank');
+  }
+  btn.disabled = false; btn.innerHTML = origHtml;
+}
+
+function validSbp(c) {
+  if (!c) return false;
+  if (c.length !== 10 && c.length !== 14) return false;
+  if (c.length === 14 && !['6600','6601','6602','6603','6604','6605','6606','6607'].includes(c.slice(0,4))) return false;
+  return true;
+}
+function setText(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+init();
+</script>
+</body>
+</html>
